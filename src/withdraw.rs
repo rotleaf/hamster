@@ -11,7 +11,7 @@ pub async fn request_preview(uid: &str, token: &str, symbol: &str) -> Ret<()> {
     });
 
     let response = functions_post(&url, payload).await?;
-    let parse = serde_json::from_str::<PayoutPreviewResponse>(&response)?;
+    let _parse = serde_json::from_str::<PayoutPreviewResponse>(&response)?;
     Ok(())
 }
 
@@ -25,6 +25,6 @@ pub async fn accept_quote(uid: &str, symbol: &str, token: &str, request_id: &str
         "requestId": request_id
     });
     let response = functions_post(&url, payload).await?;
-    let parse = serde_json::from_str::<ApiResponse>(&response)?;
+    let _parse = serde_json::from_str::<ApiResponse>(&response)?;
     Ok(())
 }

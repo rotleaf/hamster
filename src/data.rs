@@ -24,6 +24,7 @@ pub struct PlayEvent {
     // play to earn
     pub name: String,
     pub timer_name: String,
+    pub token: String,
 }
 
 // end game play
@@ -39,14 +40,21 @@ pub struct UserFields {
     pub email: SV,
     pub points: IV,
     pub level: IV, // used to play normal games
-    pub timer1: TV,
-    pub timer2: TV,
-    pub timer3: TV,
-    pub timer4: TV,
+    #[serde(default)]
+    pub timer1: Option<TV>,
+    #[serde(default)]
+    pub timer2: Option<TV>,
+    #[serde(default)]
+    pub timer3: Option<TV>,
+    #[serde(default)]
+    pub timer4: Option<TV>,
     //pub timer5: TV,
-    pub timer6: TV,
-    pub timer7: TV,
-    pub timer8: TV,
+    #[serde(default)]
+    pub timer6: Option<TV>,
+    #[serde(default)]
+    pub timer7: Option<TV>,
+    #[serde(default)]
+    pub timer8: Option<TV>,
     pub status: BV,
     pub message: SV,
 }
@@ -73,7 +81,7 @@ pub struct BV {
 }
 
 // timestamp value
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 pub struct TV {
     #[serde(rename = "timestampValue")]
     pub val: String,

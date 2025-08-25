@@ -13,7 +13,7 @@ use crate::{
     data::*,
     firebase::Firebase,
     firebase_agent::FireAgent,
-    game_play::{add_ad, play_2_earn},
+    game_play::{normal_game, play_2_earn},
     utils::*,
 };
 use clap::Parser;
@@ -115,18 +115,28 @@ async fn main() -> Ret<()> {
                 bye(1);
             }
         };
-        let time = &timer.val;
-        let rem = rem_seconds(time);
+        let rem = if timer.is_some() {
+            rem_seconds(
+                &<std::option::Option<data::TV> as Clone>::clone(timer)
+                    .unwrap()
+                    .val,
+            )
+        } else {
+            0
+        };
+        //let rem = (time);
+        let mut _was_skipped = false;
         let can_play = rem == 0;
         if can_play {
             // game play,
             let event = PlayEvent {
                 name,
                 timer_name: timer_name.into(),
+                token: aut.access_token.clone(),
             };
-            play_2_earn(&aut.access_token, event).await?;
+            play_2_earn(event).await?;
             // increase ad count
-            add_ad(&aut.access_token).await?;
+            //add_ad(&aut.access_token).await?;
             // check balance
             clic_item(
                 format!(
@@ -141,6 +151,7 @@ async fn main() -> Ret<()> {
             )?;
             // update this timer
             firebase.update_timer(timer_name, &st_future(5)).await?;
+            _was_skipped = false;
         } else {
             let fmtd = fmt_secs(rem);
             clic_item(
@@ -148,29 +159,57 @@ async fn main() -> Ret<()> {
                 CIS::Warning,
                 CISC::Red,
             )?;
+            _was_skipped = true;
         }
 
         cross_line()?;
-        cross_timer(25, "Respawning, please wait")?;
+        if !_was_skipped {
+            cross_timer(25, "Respawning, please wait")?;
+        }
     }
 
     log::info("Levels Game")?;
     let level = data.level.val;
     cross_line()?;
+    let mut mutl = level.parse::<u64>()?;
 
-    /*
-    while true {
+    loop {
+        let event = format!("Normal Game {mutl}");
         clic_item(
             format!(
                 "Current Level\n{}\n",
-                format!("Level {level}").bright_black()
+                format!("Level {mutl} • Playing {event}").bright_black()
             ),
             CIS::PlayButton,
             CISC::Red,
         )?;
 
-        break;
-    }*/
+        let (play, message) = normal_game(&aut.access_token, &event).await?;
+        if play == 1 {
+            clic_item(message, CIS::Warning, CISC::Blue)?;
+            break; // out of the loop
+        }
+
+        //add_ad(&aut.access_token).await?;
+        // check balance
+        clic_item(
+            format!(
+                "Points Updated\n{}",
+                format_args!(
+                    "{} is your new balance",
+                    firebase.user_data().await?.points.val
+                )
+            ),
+            CIS::Flag,
+            CISC::Green,
+        )?;
+        firebase.update_level(&level).await?;
+        mutl += 1;
+        cross_line()?;
+        cross_timer(25, "Please wait...")?;
+    }
+
+    log::info("Spinner Game")?;
 
     Ok(())
 }
