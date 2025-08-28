@@ -13,4 +13,6 @@ pub struct Args {
 pub enum ArgCommands {
     /// Edit Mode
     Edit,
+    /// Withdraw your funds
+    Withdraw,
 }

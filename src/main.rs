@@ -13,12 +13,14 @@ use crate::{
     data::*,
     firebase::Firebase,
     firebase_agent::FireAgent,
-    game_play::{normal_game, play_2_earn},
+    game_play::{normal_game, play_2_earn, play_spinner},
     utils::*,
+    withdraw::{add_wallet, request_preview},
 };
 use clap::Parser;
 use cliclack::{confirm, intro, log};
 use colored::Colorize;
+use rand::Rng;
 
 #[tokio::main]
 async fn main() -> Ret<()> {
@@ -52,13 +54,62 @@ async fn main() -> Ret<()> {
     )?;
 
     let (is_banned, ban_message) = firebase.banned().await?;
+
+    if let Some(ArgCommands::Withdraw) = args.commands {
+        log::warning("Only BSC addresses, and ADA work here")?;
+
+        if data.bsc.is_some() {
+            // this user has a wallet set
+            request_preview(&aut.user_id, &aut.access_token, "ADA").await?;
+        } else {
+            // lets set a wallet address,
+            // bruteforce a list to check which address is not banned
+            match clic_menu(
+                &[
+                    ("Single Wallet", "one you are sure isn't banned", "o"),
+                    ("Multiple Addresses", "try one that works", "m"),
+                ],
+                "Wallet Input",
+            )?
+            .as_str()
+            {
+                "o" => {
+                    add_wallet(
+                        &aut.user_id,
+                        &aut.access_token,
+                        &clic_inp("Enter wallet address", "only BSC is supported (no checks)")?,
+                    )
+                    .await?;
+                }
+                "m" => {
+                    let wallets = clic_inp("Enter multiple addresses", "separated by a comma")?;
+                    let lis: Vec<&str> = wallets.split(",").collect();
+
+                    for item in lis {
+                        if add_wallet(&aut.user_id, &aut.access_token, item.trim()).await? == 1 {
+                            log::info("Wallet added")?;
+                        } else {
+                            log::warning("Failed to add wallet address")?;
+                            // unban
+                            firebase.unban().await?;
+                        };
+                        cross_timer(10, "Please wait...")?;
+                    }
+                }
+                _ => {}
+            };
+        }
+
+        bye(0);
+    }
+
     // handle cmds
     if let Some(ArgCommands::Edit) = args.commands {
         match clic_menu(
             &[
                 ("Origin Country", "type in", "c"),
                 ("Device ID", "randomly generated", "d"),
-                //("Wallet Address", "only BSC", "w"),
+                ("More Misc Fields", "Choose in a list of many", "m"),
             ],
             "Account Edit Mode",
         )?
@@ -70,6 +121,23 @@ async fn main() -> Ret<()> {
             "c" => {
                 let desire_country = clic_inp("Enter New Country", "please put a valid country")?;
                 firebase.update_country(&desire_country).await?;
+            }
+            "m" => {
+                let result = clic_menu(
+                    &[
+                        ("Username", "type in", "name|string"),
+                        ("Email Address", "type in", "email|string"),
+                        ("Wallet Address", "type in", "BSC|string"),
+                    ],
+                    "Misc Fields Edit Mode",
+                )?;
+
+                let (field, _type) = result.as_str().split_once("|").unwrap_or(("", ""));
+                let new_data = clic_inp(
+                    &format!("Enter new {}", field.to_uppercase()),
+                    &format!("Should be a {_type}"),
+                )?;
+                firebase.edit_field(field, new_data, _type).await?;
             }
             _ => {}
         }
@@ -210,6 +278,61 @@ async fn main() -> Ret<()> {
     }
 
     log::info("Spinner Game")?;
+    for i in 7..10 {
+        let timer = match i {
+            7 => &data.timer7,
+            8 => &data.timer8,
+            9 => &data.timer9,
+            10 => &data.timer10,
+            _ => {
+                clic_item(
+                    "This is an error! 🦆 it".bright_red(),
+                    CIS::Warning,
+                    CISC::Red,
+                )?;
+                bye(1);
+            }
+        };
+        let rem = if timer.is_some() {
+            rem_seconds(
+                &<std::option::Option<data::TV> as Clone>::clone(timer)
+                    .unwrap()
+                    .val,
+            )
+        } else {
+            0
+        };
 
+        let points = [
+            13031, 14517, 13692, 12265, 13036, 13931, 14106, 13528, 12700, 12792,
+        ];
+        let random_point = {
+            let mut rng = rand::rng();
+            points[rng.random_range(0..points.len())]
+        };
+        if rem == 0 {
+            let name = format!("Spinner {i}");
+            let event = PlayEvent {
+                name,
+                timer_name: format!("timer{i}"),
+                token: aut.access_token.clone(),
+            };
+
+            play_spinner(event, random_point as f64).await?;
+            clic_item(
+                format!(
+                    "Points Updated\n{}",
+                    format_args!(
+                        "{} is your new balance",
+                        firebase.user_data().await?.points.val
+                    )
+                ),
+                CIS::Flag,
+                CISC::Green,
+            )?;
+            cross_line()?;
+            cross_timer(25, "Please wait...")?;
+        }
+    }
     Ok(())
 }

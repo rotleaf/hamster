@@ -4,7 +4,7 @@ use serde::Deserialize;
 pub struct PayoutPreviewResponse {
     pub status: bool,
     #[serde(rename = "toAmount")]
-    pub to: u32,
+    pub to: f32,
     pub symbol: String,
     #[serde(rename = "docId")]
     pub doc_id: String,
@@ -55,8 +55,14 @@ pub struct UserFields {
     pub timer7: Option<TV>,
     #[serde(default)]
     pub timer8: Option<TV>,
+    #[serde(default)]
+    pub timer9: Option<TV>,
+    #[serde(default)]
+    pub timer10: Option<TV>,
     pub status: BV,
     pub message: SV,
+    #[serde(default, rename = "BSC")]
+    pub bsc: Option<SV>,
 }
 
 // stringValue
