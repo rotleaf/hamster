@@ -138,6 +138,11 @@ impl Firebase {
                 "{field_name} appears to be\n{}",
                 value_str.bright_black()
             ))?;
+        } else {
+            log::info(format!(
+                "{field_name} not updated\n{}",
+                value_str.bright_black()
+            ))?;
         }
         Ok(())
     }
