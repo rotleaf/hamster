@@ -193,15 +193,16 @@ impl Firebase {
         Ok(())
     }
 
-    pub async fn full_doc(&self) -> Ret<()> {
-        let payload = serde_json::json!({                                                                             "name": "projects/amar-apps-central/databases/(default)/documents/Hamster_Faucet/All_Collection/Users/qwQV6CV6SqTaDz9ExNrybdc7yam2",                    "fields": {                                                                   "dailyPlayCount": {
-              "integerValue": "30"
-            },
-            "fcmToken": {
-              "stringValue": "fBoy-3WZRXucTTVfQYV-0h:APA91bEdwaNNMb--sEtMpr0pZc2kZLWEe8uMP6HjiqqNVvPjSObizF-Ukvd7q2cpCBu5y5IIW07oKe-5ltDAG8Vp0gitknAzxYLftcSIfsFk9ZDqudJ4g9w"
+    pub async fn full_doc(&self, data: DocData) -> Ret<()> {
+        let dev_id = uuid::Uuid::new_v4().to_string();
+        let payload = serde_json::json!({
+            "name": format!("projects/amar-apps-central/databases/(default)/documents/Hamster_Faucet/All_Collection/Users/{}", data.uid),
+            "fields": {
+            "dailyPlayCount": {
+              "integerValue": "1"
             },
             "level": {
-              "integerValue": "28"
+              "integerValue": "1"
             },
             "lastPayoutTime": {
               "timestampValue": "2025-08-24T04:33:54.189259Z"
@@ -210,7 +211,7 @@ impl Firebase {
               "timestampValue": "2025-08-25T14:28:07.161757Z"
             },
             "normalCounter": {
-              "integerValue": "30"
+              "integerValue": "0"
             },
             "timer4": {
               "timestampValue": "2025-08-25T13:45:41.204538Z"
@@ -228,7 +229,7 @@ impl Firebase {
               "integerValue": "0"
             },
             "deviceId": {
-              "stringValue": "1f0816c9-8179-69e0-95f7-15676e5cbdd5"
+              "stringValue": dev_id
             },
             "version": {
               "stringValue": "1"
@@ -237,16 +238,16 @@ impl Firebase {
               "integerValue": "1"
             },
             "points": {
-              "integerValue": "1364729"
+              "integerValue": "1"
             },
             "profilePhoto": {
               "stringValue": "https://lh3.googleusercontent.com/a/ACg8ocKpYTqMN-hxwQXAuUknmCbSIGX4EMawzL_zVOBZ13ZgUevoVg=s96-c"
             },
             "taskCount": {
-              "integerValue": "91"
+              "integerValue": "0"
             },
             "name": {
-              "stringValue": "Lilian"
+              "stringValue": data.name
             },
             "referralCount": {
               "integerValue": "0"
@@ -255,7 +256,7 @@ impl Firebase {
               "stringValue": ""
             },
             "uid": {
-              "stringValue": "qwQV6CV6SqTaDz9ExNrybdc7yam2"
+              "stringValue": data.uid
             },
             "lastPlayDate": {
               "stringValue": "2025-08-25"
@@ -264,7 +265,7 @@ impl Firebase {
               "timestampValue": "2025-08-25T13:46:09.377582Z"
             },
             "email": {
-              "stringValue": "moraalillian866@gmail.com"
+              "stringValue": data.email
             },
             "newNotification": {
               "integerValue": "1"
@@ -294,7 +295,7 @@ impl Firebase {
               "integerValue": "0"
             },
             "playToEarnCounter": {
-              "integerValue": "60"
+              "integerValue": "0"
             },
             "dailyBonusTimer": {
               "timestampValue": "2025-08-25T04:33:54.189505Z"
@@ -306,7 +307,7 @@ impl Firebase {
               "booleanValue": true
             },
             "intsCount": {
-              "integerValue": "84"
+              "integerValue": "1"
             }
           },
           "createTime": "2025-08-25T04:33:55.964367Z",

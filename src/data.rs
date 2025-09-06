@@ -1,5 +1,10 @@
 use serde::Deserialize;
 
+pub struct DocData {
+    pub uid: String,
+    pub name: String,
+    pub email: String,
+}
 #[derive(Debug, Deserialize)]
 pub struct PayoutPreviewResponse {
     pub status: bool,
